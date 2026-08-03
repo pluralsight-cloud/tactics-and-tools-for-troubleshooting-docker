@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Globomantics — Ops Console</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  @font-face {
+    font-family: 'Open Sans';
+    src: url('assets/fonts/OpenSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'Open Sans';
+    src: url('assets/fonts/OpenSans-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: 'Open Sans';
+    src: url('assets/fonts/OpenSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'Open Sans';
+    src: url('assets/fonts/OpenSans-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+  }
+
+  :root {
+    --ink: #000000;
+    --paper: #FFFFFF;
+    --fog: #9C9C9C;
+    --brand: #1B526D;
+    --panel: rgba(255,255,255,0.05);
+    --panel-border: rgba(255,255,255,0.10);
+    --brand-tint: rgba(27,82,109,0.35);
+    --good: #02E088;
+    --bad: #B9004B;
+    --warn: #FFC942;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Open Sans', sans-serif;
+    line-height: 1.5;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-group img {
+    height: 22px;
+    width: auto;
+    display: block;
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--panel-border);
+  }
+
+  .product-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fog);
+  }
+
+  .env-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--fog);
+    border: 1px solid var(--panel-border);
+    border-radius: 3px;
+    padding: 4px 8px;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+
+  .manifest {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px dashed var(--panel-border);
+    border-radius: 6px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+
+  .manifest-header {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--fog);
+    padding: 10px 16px 0;
+    text-transform: uppercase;
+  }
+
+  .stamp {
+    flex: 1 1 140px;
+    padding: 14px 16px 18px;
+    border-right: 1px dashed var(--panel-border);
+  }
+
+  .stamp:last-child { border-right: none; }
+
+  .stamp-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--fog);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .stamp-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    opacity: 0;
+    animation: stamp-in 0.4s ease forwards;
+  }
+
+  @keyframes stamp-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fog);
+    flex-shrink: 0;
+  }
+
+  .dot.ok { background: var(--good); }
+  .dot.bad { background: var(--bad); }
+  .dot.pending { background: var(--warn); }
+
+  .status-ok { color: var(--good); }
+  .status-bad { color: var(--bad); }
+  .status-pending { color: var(--warn); }
+
+  .recheck-row {
+    width: 100%;
+    padding: 10px 16px;
+    border-top: 1px dashed var(--panel-border);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* PANELS */
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 20px 22px;
+    border: 1px solid var(--panel-border);
+  }
+
+  .panel h2 {
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+  }
+
+  .panel p.desc {
+    color: var(--fog);
+    font-size: 0.88rem;
+    margin: 0 0 16px;
+  }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  input {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    color: var(--paper);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.88rem;
+    flex: 1 1 140px;
+  }
+
+  input::placeholder { color: var(--fog); }
+
+  button {
+    background: transparent;
+    border: 1px solid var(--brand);
+    color: #4FA6CC;
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  button:hover { background: var(--brand); color: var(--paper); }
+
+  button.secondary {
+    border-color: var(--panel-border);
+    color: var(--paper);
+  }
+
+  button.secondary:hover { background: rgba(255,255,255,0.1); color: var(--paper); }
+
+  .result {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    background: rgba(0,0,0,0.35);
+    border-radius: 4px;
+    padding: 12px;
+    margin: 0;
+    overflow-x: auto;
+    color: var(--paper);
+    min-height: 20px;
+  }
+
+  .result:empty::before {
+    content: "No activity yet.";
+    color: var(--fog);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-group">
+    <img src="assets/globomantics-logo-white.png" alt="Globomantics">
+    <div class="brand-divider"></div>
+    <span class="product-label">Ops Console</span>
+  </div>
+  <div class="env-badge">LOCAL · DEV</div>
+</header>
+
+<main>
+  <div class="manifest">
+    <div class="manifest-header">System Manifest — Route Operations</div>
+    <div class="stamp">
+      <div class="stamp-label">Console</div>
+      <div class="stamp-status status-ok"><span class="dot ok"></span>Loaded</div>
+    </div>
+    <div class="stamp">
+      <div class="stamp-label">API Gateway</div>
+      <div class="stamp-status status-pending" id="health-status"><span class="dot pending"></span>Checking…</div>
+    </div>
+    <div class="stamp">
+      <div class="stamp-label">Shipments DB</div>
+      <div class="stamp-status status-pending" id="db-status"><span class="dot pending"></span>—</div>
+    </div>
+    <div class="stamp">
+      <div class="stamp-label">Job Queue</div>
+      <div class="stamp-status status-pending" id="queue-status"><span class="dot pending"></span>—</div>
+    </div>
+    <div class="recheck-row">
+      <button class="secondary" onclick="checkHealth()">Recheck manifest</button>
+    </div>
+  </div>
+
+  <div class="panel-grid">
+
+    <section class="panel">
+      <h2>Shipments</h2>
+      <p class="desc">Active shipments logged by warehouse staff. New entries appear immediately on the manifest.</p>
+      <div class="row">
+        <input id="item-name" placeholder="e.g. Pallet 4471 — Denver DC">
+        <button onclick="addItem()">Log shipment</button>
+        <button class="secondary" onclick="loadItems()">Refresh list</button>
+      </div>
+      <pre class="result" id="items-output"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Quick lookup cache</h2>
+      <p class="desc">Short-lived lookups for high-traffic status checks, so the shipments table isn't hit on every scan.</p>
+      <div class="row">
+        <input id="cache-key" placeholder="lookup key" value="dock-7-status">
+        <input id="cache-value" placeholder="value" value="receiving">
+        <button onclick="setCache()">Store</button>
+        <button class="secondary" onclick="getCache()">Fetch</button>
+      </div>
+      <pre class="result" id="cache-output"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Background jobs</h2>
+      <p class="desc">Route recalculations and customer notifications run asynchronously. Queue a job, then check back for the completed log.</p>
+      <div class="row">
+        <input id="task-name" placeholder="job name" value="recalculate-route">
+        <button onclick="queueTask()">Queue job</button>
+        <button class="secondary" onclick="loadProcessedTasks()">View completed jobs</button>
+      </div>
+      <pre class="result" id="tasks-output"></pre>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  const API_BASE = "http://localhost:5000";
+
+  function setStamp(el, ok, label) {
+    el.className = "stamp-status " + (ok === null ? "status-pending" : ok ? "status-ok" : "status-bad");
+    const dotClass = ok === null ? "pending" : ok ? "ok" : "bad";
+    el.innerHTML = `<span class="dot ${dotClass}"></span>${label}`;
+  }
+
+  async function checkHealth() {
+    const apiEl = document.getElementById("health-status");
+    const dbEl = document.getElementById("db-status");
+    const queueEl = document.getElementById("queue-status");
+
+    setStamp(apiEl, null, "Checking…");
+    setStamp(dbEl, null, "—");
+    setStamp(queueEl, null, "—");
+
+    try {
+      const res = await fetch(`${API_BASE}/health`);
+      await res.json();
+      setStamp(apiEl, true, "Reachable");
+    } catch (err) {
+      setStamp(apiEl, false, "Unreachable");
+      setStamp(dbEl, false, "Unknown");
+      setStamp(queueEl, false, "Unknown");
+      return;
+    }
+
+    try {
+      await fetch(`${API_BASE}/api/items`);
+      setStamp(dbEl, true, "Reachable");
+    } catch {
+      setStamp(dbEl, false, "Unreachable");
+    }
+
+    try {
+      await fetch(`${API_BASE}/api/processed-tasks`);
+      setStamp(queueEl, true, "Reachable");
+    } catch {
+      setStamp(queueEl, false, "Unreachable");
+    }
+  }
+
+  async function addItem() {
+    const name = document.getElementById("item-name").value || "Unnamed shipment";
+    const res = await fetch(`${API_BASE}/api/items`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name })
+    });
+    document.getElementById("items-output").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function loadItems() {
+    const res = await fetch(`${API_BASE}/api/items`);
+    document.getElementById("items-output").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function setCache() {
+    const key = document.getElementById("cache-key").value;
+    const value = document.getElementById("cache-value").value;
+    const res = await fetch(`${API_BASE}/api/cache/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ value })
+    });
+    document.getElementById("cache-output").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function getCache() {
+    const key = document.getElementById("cache-key").value;
+    const res = await fetch(`${API_BASE}/api/cache/${encodeURIComponent(key)}`);
+    document.getElementById("cache-output").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function queueTask() {
+    const task_name = document.getElementById("task-name").value || "unnamed-job";
+    const res = await fetch(`${API_BASE}/api/tasks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_name })
+    });
+    document.getElementById("tasks-output").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function loadProcessedTasks() {
+    const res = await fetch(`${API_BASE}/api/processed-tasks`);
+    document.getElementById("tasks-output").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  checkHealth();
+  loadItems();
+</script>
+
+</body>
+</html>
