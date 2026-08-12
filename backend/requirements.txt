@@ -3,3 +3,4 @@ flask-cors==4.0.1
 psycopg2-binary==2.9.9
 redis==5.0.4
 gunicorn==22.0.0
+lxml==5.2.0
