@@ -10,7 +10,7 @@ services:
       - backend
 
   backend:
-    build: ./backend
+    build: ./backendapp
     ports:
       - "5000:5000"
     environment:
