@@ -13,8 +13,8 @@ services:
     build: ./backend
     ports:
       - "5000:5000"
-    environment:
-      DB_HOST: db
+     environment:
+  	DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: appdb
       DB_USER: appuser
@@ -30,7 +30,7 @@ services:
 
   db:
     image: postgres:16-alpine
-    environment:
+    environment
       POSTGRES_DB: appdb
       POSTGRES_USER: appuser
       POSTGRES_PASSWORD: apppassword
@@ -48,8 +48,8 @@ services:
   worker:
     build: ./worker
     environment:
-      DB_HOST: db
-      DB_PORT: "5432"
+  	DB_HOST: db
+      DB_PORT: "5432
       DB_NAME: appdb
       DB_USER: appuser
       DB_PASSWORD: apppassword
@@ -69,4 +69,4 @@ networks:
     driver: bridge
 
 volumes:
-  db-data:
+  - db-data:
