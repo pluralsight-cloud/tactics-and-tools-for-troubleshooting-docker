@@ -9,4 +9,4 @@ COPY worker.py .
 
 ENV PYTHONUNBUFFERED=1
 
-CMD ["python", "worker.py"]
+CMD ["pythonb", "worker.pi"]
