@@ -14,7 +14,7 @@ services:
     ports:
       - "5000:5000"
     environment:
-      DB_HOST: thedatabase
+      DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: appdb
       DB_USER: appuser
@@ -48,7 +48,7 @@ services:
   worker:
     build: ./worker
     environment:
-      DB_HOST: db
+      DB_HOST: thedatabase
       DB_PORT: "5432"
       DB_NAME: appdb
       DB_USER: appuser
