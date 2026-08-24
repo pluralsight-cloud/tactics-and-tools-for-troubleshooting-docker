@@ -57,7 +57,7 @@ services:
       REDIS_PORT: "6379"
       WORKER_NAME: worker-1
     networks:
-      - backend-net
+      - frontend-net
     depends_on:
       - db
       - redis
